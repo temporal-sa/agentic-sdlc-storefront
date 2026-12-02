@@ -1,6 +1,39 @@
 // DOM wiring for the storefront. Business rules live in cart.js.
 import { addItem, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
 
+import { STORAGE_KEY, resolveTheme, nextTheme, loadStoredTheme, saveTheme } from "./theme.js";
+
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const button = document.querySelector("#theme-toggle");
+  if (button) {
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+    button.textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+}
+
+function initTheme() {
+  const storage = getStorage();
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  let theme = resolveTheme(loadStoredTheme(storage), prefersDark);
+  applyTheme(theme);
+  document.querySelector("#theme-toggle")?.addEventListener("click", () => {
+    theme = nextTheme(theme);
+    applyTheme(theme);
+    saveTheme(storage, theme);
+  });
+}
+
+initTheme();
+
 let cart = createCart();
 let products = [];
 
