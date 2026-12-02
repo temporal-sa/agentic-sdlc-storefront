@@ -7,6 +7,8 @@ import { formatMoney, roundCents } from "orbit-money";
 export { formatMoney };
 
 export const TAX_RATE = 0.08;
+export const DISCOUNT_CODES = { ORBIT10: 0.1 };
+export const INVALID_CODE_MESSAGE = "That code isn't valid";
 
 export function createCart() {
   return { items: [], discountCode: null };
