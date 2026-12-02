@@ -9,7 +9,7 @@ export { formatMoney };
 export const TAX_RATE = 0.08;
 
 export function createCart() {
-  return { items: [] };
+  return { items: [], discountCode: null };
 }
 
 export function addItem(cart, product, quantity = 1) {
