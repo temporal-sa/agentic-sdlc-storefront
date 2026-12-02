@@ -56,4 +56,19 @@ function renderCart() {
   document.querySelector("#empty").hidden = cart.items.length > 0;
 }
 
+document.querySelector("#discount-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const errorEl = document.querySelector("#discount-error");
+  const result = applyDiscountCode(cart, document.querySelector("#discount-code").value);
+  if (result.error) {
+    errorEl.textContent = result.error;
+    errorEl.hidden = false;
+    return;
+  }
+  errorEl.hidden = true;
+  errorEl.textContent = "";
+  cart = result.cart;
+  renderCart();
+});
+
 main();
