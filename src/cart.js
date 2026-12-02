@@ -38,6 +38,12 @@ export function subtotal(cart) {
   return roundCents(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
 }
 
+export function filterProducts(products, query) {
+  const q = String(query ?? "").trim().toLowerCase();
+  if (q === "") return [...products];
+  return products.filter((p) => p.name.toLowerCase().includes(q));
+}
+
 export function totals(cart) {
   const sub = subtotal(cart);
   const tax = roundCents(sub * TAX_RATE);
