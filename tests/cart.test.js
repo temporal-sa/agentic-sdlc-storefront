@@ -37,7 +37,7 @@ test("money is formatted with two decimals", () => {
 const catalog = [tee, mug, { id: "bottle", name: "Steel Bottle", price: 20 }];
 
 test("filterProducts matches case-insensitively", () => {
-  assert.deepEqual(filterProducts(catalog, "TEE").map((p) => p.id), ["tee"]);
+  assert.deepEqual(filterProducts(catalog, "MUG").map((p) => p.id), ["mug"]);
 });
 
 test("filterProducts matches in the middle of a name", () => {
