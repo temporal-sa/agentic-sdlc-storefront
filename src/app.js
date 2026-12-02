@@ -54,4 +54,6 @@ function renderCart() {
   document.querySelector("#empty").hidden = cart.items.length > 0;
 }
 
+document.querySelector("#search").addEventListener("input", renderProducts);
+
 main();
