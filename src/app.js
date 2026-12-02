@@ -1,5 +1,5 @@
 // DOM wiring for the storefront. Business rules live in cart.js.
-import { addItem, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
+import { addItem, applyDiscountCode, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
 
 let cart = createCart();
 let products = [];
@@ -44,12 +44,31 @@ function renderCart() {
     });
     list.appendChild(row);
   }
-  const { subtotal, tax, total } = totals(cart);
+  const { subtotal, discount, tax, total } = totals(cart);
+  const hasDiscount = discount > 0;
+  document.querySelector("#discount-label").hidden = !hasDiscount;
+  document.querySelector("#discount").hidden = !hasDiscount;
+  document.querySelector("#discount").textContent = hasDiscount ? "−" + formatMoney(discount) : "";
   document.querySelector("#cart-count").textContent = String(itemCount(cart));
   document.querySelector("#subtotal").textContent = formatMoney(subtotal);
   document.querySelector("#tax").textContent = formatMoney(tax);
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#empty").hidden = cart.items.length > 0;
 }
+
+document.querySelector("#discount-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const errorEl = document.querySelector("#discount-error");
+  const result = applyDiscountCode(cart, document.querySelector("#discount-code").value);
+  if (result.error) {
+    errorEl.textContent = result.error;
+    errorEl.hidden = false;
+    return;
+  }
+  errorEl.hidden = true;
+  errorEl.textContent = "";
+  cart = result.cart;
+  renderCart();
+});
 
 main();
