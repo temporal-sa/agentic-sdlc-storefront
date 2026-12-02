@@ -1,5 +1,5 @@
 // DOM wiring for the storefront. Business rules live in cart.js.
-import { addItem, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
+import { addItem, createCart, filterProducts, formatMoney, itemCount, removeItem, totals } from "./cart.js";
 
 let cart = createCart();
 let products = [];
@@ -14,7 +14,9 @@ async function main() {
 function renderProducts() {
   const grid = document.querySelector("#products");
   grid.innerHTML = "";
-  for (const product of products) {
+  const visible = filterProducts(products, document.querySelector("#search").value);
+  document.querySelector("#no-results").hidden = visible.length > 0;
+  for (const product of visible) {
     const card = document.createElement("article");
     card.className = "product";
     card.innerHTML = `
@@ -51,5 +53,7 @@ function renderCart() {
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#empty").hidden = cart.items.length > 0;
 }
+
+document.querySelector("#search").addEventListener("input", renderProducts);
 
 main();
