@@ -33,3 +33,30 @@ test("quantity must be positive", () => {
 test("money is formatted with two decimals", () => {
   assert.equal(formatMoney(5), "$5.00");
 });
+
+const catalog = [tee, mug, { id: "bottle", name: "Steel Bottle", price: 20 }];
+
+test("filterProducts matches case-insensitively", () => {
+  assert.deepEqual(filterProducts(catalog, "TEE").map((p) => p.id), ["tee"]);
+});
+
+test("filterProducts matches in the middle of a name", () => {
+  assert.deepEqual(filterProducts(catalog, "eel bot").map((p) => p.id), ["bottle"]);
+});
+
+test("filterProducts returns an empty array when nothing matches", () => {
+  assert.deepEqual(filterProducts(catalog, "zzz"), []);
+});
+
+test("filterProducts returns all products for blank queries", () => {
+  assert.deepEqual(filterProducts(catalog, ""), catalog);
+  assert.deepEqual(filterProducts(catalog, "   "), catalog);
+});
+
+test("filterProducts does not change its input", () => {
+  const copy = structuredClone(catalog);
+  const result = filterProducts(catalog, "");
+  assert.notEqual(result, catalog);
+  filterProducts(catalog, "mug");
+  assert.deepEqual(catalog, copy);
+});
