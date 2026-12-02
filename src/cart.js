@@ -40,7 +40,17 @@ export function subtotal(cart) {
 
 export function totals(cart) {
   const sub = subtotal(cart);
-  const tax = roundCents(sub * TAX_RATE);
-  return { subtotal: sub, tax, total: roundCents(sub + tax) };
+  const rate = DISCOUNT_CODES[cart.discountCode] ?? 0;
+  const discount = roundCents(sub * rate);
+  const tax = roundCents((sub - discount) * TAX_RATE);
+  return { subtotal: sub, discount, tax, total: roundCents(sub - discount + tax) };
+}
+
+export function applyDiscountCode(cart, code) {
+  const normalized = String(code ?? "").trim().toUpperCase();
+  if (Object.hasOwn(DISCOUNT_CODES, normalized)) {
+    return { cart: { ...cart, discountCode: normalized }, error: null };
+  }
+  return { cart, error: INVALID_CODE_MESSAGE };
 }
 
