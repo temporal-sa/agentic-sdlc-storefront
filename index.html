@@ -25,6 +25,10 @@
         <h2 id="cart-heading">Your cart</h2>
         <p id="empty" class="muted">Your cart is empty.</p>
         <ul id="cart-items"></ul>
+        <div id="free-shipping" class="free-shipping" hidden>
+          <progress id="free-shipping-bar" max="100" value="0"></progress>
+          <p id="free-shipping-message" aria-live="polite"></p>
+        </div>
         <dl class="totals">
           <dt>Subtotal</dt><dd id="subtotal">$0.00</dd>
           <dt>Tax</dt><dd id="tax">$0.00</dd>
