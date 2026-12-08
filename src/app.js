@@ -1,5 +1,14 @@
 // DOM wiring for the storefront. Business rules live in cart.js.
-import { addItem, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  addItem,
+  amountToFreeShipping,
+  createCart,
+  formatMoney,
+  itemCount,
+  removeItem,
+  totals,
+} from "./cart.js";
 
 let cart = createCart();
 let products = [];
@@ -50,6 +59,25 @@ function renderCart() {
   document.querySelector("#tax").textContent = formatMoney(tax);
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#empty").hidden = cart.items.length > 0;
+
+  const shippingProgress = document.querySelector("#shipping-progress");
+  if (cart.items.length === 0) {
+    shippingProgress.hidden = true;
+  } else {
+    shippingProgress.hidden = false;
+    const bar = document.querySelector("#shipping-bar");
+    const message = document.querySelector("#shipping-message");
+    const remaining = amountToFreeShipping(cart);
+    const progress = Math.min(subtotal, FREE_SHIPPING_THRESHOLD);
+    const percent = (progress / FREE_SHIPPING_THRESHOLD) * 100;
+    bar.style.width = `${percent}%`;
+    bar.setAttribute("aria-valuenow", String(progress));
+    bar.classList.toggle("unlocked", remaining === 0);
+    message.textContent =
+      remaining === 0
+        ? "You've unlocked free shipping"
+        : `You're ${formatMoney(remaining)} away from free shipping`;
+  }
 }
 
 main();
