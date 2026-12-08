@@ -25,6 +25,11 @@ button.link { background: none; color: var(--accent); padding: 0; font-weight: 5
 .cart h2 { margin-top: 0; }
 #cart-items { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
 #cart-items li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.shipping-progress { margin: 0 0 16px; }
+.shipping-message { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
+.shipping-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.shipping-bar { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.25s ease, background-color 0.25s ease; }
+.shipping-bar.unlocked { background: #16a34a; }
 .totals { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 0 0 16px; }
 .totals dd { margin: 0; text-align: right; }
 .total { font-weight: 700; }
