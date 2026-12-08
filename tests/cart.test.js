@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addItem, createCart, formatMoney, itemCount, removeItem, subtotal, totals } from "../src/cart.js";
+import {
+  addItem,
+  amountToFreeShipping,
+  createCart,
+  formatMoney,
+  FREE_SHIPPING_THRESHOLD,
+  itemCount,
+  removeItem,
+  SHIPPING_FEE,
+  shippingFor,
+  subtotal,
+  totals,
+} from "../src/cart.js";
 
 const tee = { id: "tee", name: "Tee", price: 28 };
 const mug = { id: "mug", name: "Mug", price: 16 };
