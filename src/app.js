@@ -1,5 +1,14 @@
 // DOM wiring for the storefront. Business rules live in cart.js.
-import { addItem, createCart, formatMoney, itemCount, removeItem, totals } from "./cart.js";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  addItem,
+  createCart,
+  formatMoney,
+  freeShippingRemaining,
+  itemCount,
+  removeItem,
+  totals,
+} from "./cart.js";
 
 let cart = createCart();
 let products = [];
@@ -44,12 +53,28 @@ function renderCart() {
     });
     list.appendChild(row);
   }
-  const { subtotal, tax, total } = totals(cart);
+  const { subtotal, shipping, tax, total } = totals(cart);
   document.querySelector("#cart-count").textContent = String(itemCount(cart));
   document.querySelector("#subtotal").textContent = formatMoney(subtotal);
+  document.querySelector("#shipping").textContent = shipping === 0 ? "Free" : formatMoney(shipping);
   document.querySelector("#tax").textContent = formatMoney(tax);
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#empty").hidden = cart.items.length > 0;
+
+  const progressBlock = document.querySelector("#shipping-progress");
+  progressBlock.hidden = cart.items.length === 0;
+  const progressBar = progressBlock.querySelector('[role="progressbar"]');
+  const progressFill = progressBlock.querySelector(".progress-fill");
+  const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  progressFill.style.width = `${pct}%`;
+  progressBar.setAttribute("aria-valuemax", String(FREE_SHIPPING_THRESHOLD));
+  progressBar.setAttribute("aria-valuenow", String(subtotal));
+
+  const remaining = freeShippingRemaining(cart);
+  document.querySelector("#shipping-message").textContent =
+    remaining > 0
+      ? `You're ${formatMoney(remaining)} away from free shipping`
+      : "You've unlocked free shipping";
 }
 
 main();
