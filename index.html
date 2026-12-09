@@ -23,10 +23,17 @@
       </section>
       <aside class="cart" aria-labelledby="cart-heading">
         <h2 id="cart-heading">Your cart</h2>
+        <div class="shipping-notice">
+          <div id="shipping-progress" class="shipping-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-labelledby="shipping-message">
+            <div id="shipping-bar" class="shipping-bar"></div>
+          </div>
+          <p id="shipping-message" class="shipping-message muted"></p>
+        </div>
         <p id="empty" class="muted">Your cart is empty.</p>
         <ul id="cart-items"></ul>
         <dl class="totals">
           <dt>Subtotal</dt><dd id="subtotal">$0.00</dd>
+          <dt>Shipping</dt><dd id="shipping">$0.00</dd>
           <dt>Tax</dt><dd id="tax">$0.00</dd>
           <dt class="total">Total</dt><dd id="total" class="total">$0.00</dd>
         </dl>
