@@ -44,12 +44,33 @@ function renderCart() {
     });
     list.appendChild(row);
   }
-  const { subtotal, tax, total } = totals(cart);
+  const isEmpty = cart.items.length === 0;
+  const { subtotal, shipping, tax, total } = totals(cart);
+  const { threshold, remaining, fraction, unlocked } = freeShippingProgress(cart);
+
   document.querySelector("#cart-count").textContent = String(itemCount(cart));
   document.querySelector("#subtotal").textContent = formatMoney(subtotal);
+  document.querySelector("#shipping").textContent = !isEmpty && shipping === 0 ? "FREE" : formatMoney(shipping);
   document.querySelector("#tax").textContent = formatMoney(tax);
   document.querySelector("#total").textContent = formatMoney(total);
-  document.querySelector("#empty").hidden = cart.items.length > 0;
+  document.querySelector("#empty").hidden = !isEmpty;
+
+  const progressBlock = document.querySelector("#shipping-progress");
+  progressBlock.hidden = isEmpty;
+  if (!isEmpty) {
+    const progressText = document.querySelector("#shipping-progress-text");
+    progressText.textContent = unlocked
+      ? "You've unlocked free shipping"
+      : `You're ${formatMoney(remaining)} away from free shipping`;
+
+    const progressTrack = document.querySelector("#shipping-progress-track");
+    progressTrack.setAttribute("aria-valuemin", "0");
+    progressTrack.setAttribute("aria-valuemax", String(threshold));
+    progressTrack.setAttribute("aria-valuenow", String(Math.min(subtotal, threshold)));
+
+    const clampedFraction = Math.max(0, Math.min(1, fraction));
+    document.querySelector("#shipping-progress-fill").style.width = `${clampedFraction * 100}%`;
+  }
 }
 
 main();
