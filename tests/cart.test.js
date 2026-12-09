@@ -28,9 +28,9 @@ test("subtotal sums price times quantity", () => {
   assert.equal(subtotal(cart), 72);
 });
 
-test("totals add 8% tax rounded to cents", () => {
+test("totals add shipping and 8% tax on subtotal rounded to cents", () => {
   const cart = addItem(createCart(), mug);
-  assert.deepEqual(totals(cart), { subtotal: 16, tax: 1.28, total: 17.28 });
+  assert.deepEqual(totals(cart), { subtotal: 16, shipping: SHIPPING_FEE, tax: 1.28, total: 23.28 });
 });
 
 test("removing a product drops it from the cart", () => {
