@@ -7,6 +7,8 @@ import { formatMoney, roundCents } from "orbit-money";
 export { formatMoney };
 
 export const TAX_RATE = 0.08;
+export const FREE_SHIPPING_THRESHOLD = 75;
+export const SHIPPING_FEE = 6;
 
 export function createCart() {
   return { items: [] };
@@ -38,9 +40,24 @@ export function subtotal(cart) {
   return roundCents(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
 }
 
+export function shippingFor(sub) {
+  if (sub <= 0 || sub >= FREE_SHIPPING_THRESHOLD) return 0;
+  return SHIPPING_FEE;
+}
+
 export function totals(cart) {
   const sub = subtotal(cart);
+  const shipping = shippingFor(sub);
   const tax = roundCents(sub * TAX_RATE);
-  return { subtotal: sub, tax, total: roundCents(sub + tax) };
+  return { subtotal: sub, shipping, tax, total: roundCents(sub + shipping + tax) };
+}
+
+export function freeShippingProgress(cart) {
+  const sub = subtotal(cart);
+  const threshold = FREE_SHIPPING_THRESHOLD;
+  const unlocked = sub >= threshold;
+  const remaining = unlocked ? 0 : roundCents(threshold - sub);
+  const progress = Math.min(1, Math.max(0, sub / threshold));
+  return { threshold, remaining, progress, unlocked };
 }
 
