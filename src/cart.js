@@ -40,9 +40,19 @@ export function subtotal(cart) {
   return roundCents(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
 }
 
+export function shippingFor(sub) {
+  if (sub <= 0 || sub >= FREE_SHIPPING_THRESHOLD) return 0;
+  return SHIPPING_FEE;
+}
+
+export function freeShippingRemaining(cart) {
+  return roundCents(Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal(cart)));
+}
+
 export function totals(cart) {
   const sub = subtotal(cart);
+  const shipping = shippingFor(sub);
   const tax = roundCents(sub * TAX_RATE);
-  return { subtotal: sub, tax, total: roundCents(sub + tax) };
+  return { subtotal: sub, shipping, tax, total: roundCents(sub + shipping + tax) };
 }
 
