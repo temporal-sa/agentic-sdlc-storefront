@@ -44,11 +44,21 @@ function renderCart() {
     });
     list.appendChild(row);
   }
-  const { subtotal, tax, total } = totals(cart);
+  const { subtotal, shipping, tax, total } = totals(cart);
+  const { remaining, progress, unlocked } = freeShippingProgress(cart);
+  const pct = Math.round(progress * 100);
   document.querySelector("#cart-count").textContent = String(itemCount(cart));
   document.querySelector("#subtotal").textContent = formatMoney(subtotal);
+  document.querySelector("#shipping").textContent =
+    cart.items.length > 0 && shipping === 0 ? "Free" : formatMoney(shipping);
   document.querySelector("#tax").textContent = formatMoney(tax);
   document.querySelector("#total").textContent = formatMoney(total);
+  document.querySelector("#shipping-message").textContent = unlocked
+    ? "You've unlocked free shipping"
+    : `You're ${formatMoney(remaining)} away from free shipping`;
+  const progressBar = document.querySelector("#shipping-progress");
+  progressBar.setAttribute("aria-valuenow", String(pct));
+  progressBar.firstElementChild.style.width = `${pct}%`;
   document.querySelector("#empty").hidden = cart.items.length > 0;
 }
 
