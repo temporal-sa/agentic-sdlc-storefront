@@ -28,9 +28,69 @@ test("subtotal sums price times quantity", () => {
   assert.equal(subtotal(cart), 72);
 });
 
-test("totals add 8% tax rounded to cents", () => {
+test("totals add shipping and 8% tax on subtotal rounded to cents", () => {
   const cart = addItem(createCart(), mug);
-  assert.deepEqual(totals(cart), { subtotal: 16, tax: 1.28, total: 17.28 });
+  assert.deepEqual(totals(cart), { subtotal: 16, shipping: 6, tax: 1.28, total: 23.28 });
+});
+
+test("shippingFor handles boundary cases", () => {
+  assert.equal(SHIPPING_THRESHOLD, 75);
+  assert.equal(SHIPPING_FEE, 6);
+  assert.equal(shippingFor(0), 0);
+  assert.equal(shippingFor(-5), 0);
+  assert.equal(shippingFor(74.99), 6);
+  assert.equal(shippingFor(75), 0);
+  assert.equal(shippingFor(100), 0);
+});
+
+test("totals exclude shipping from tax and waive shipping at $75 or for empty cart", () => {
+  assert.deepEqual(totals(createCart()), { subtotal: 0, shipping: 0, tax: 0, total: 0 });
+
+  const fifty = addItem(createCart(), { id: "item", name: "Item", price: 50 });
+  assert.deepEqual(totals(fifty), { subtotal: 50, shipping: 6, tax: 4, total: 60 });
+
+  const seventyFive = addItem(createCart(), { id: "item", name: "Item", price: 75 });
+  assert.deepEqual(totals(seventyFive), { subtotal: 75, shipping: 0, tax: 6, total: 81 });
+});
+
+test("freeShippingProgress tracks remaining amount, progress ratio, and unlocked state", () => {
+  assert.deepEqual(freeShippingProgress(createCart()), {
+    threshold: 75,
+    remaining: 75,
+    progress: 0,
+    unlocked: false,
+  });
+
+  const halfway = addItem(createCart(), { id: "half", name: "Half", price: 37.5 });
+  assert.deepEqual(freeShippingProgress(halfway), {
+    threshold: 75,
+    remaining: 37.5,
+    progress: 0.5,
+    unlocked: false,
+  });
+
+  const almost = addItem(createCart(), { id: "almost", name: "Almost", price: 74.99 });
+  const almostProgress = freeShippingProgress(almost);
+  assert.equal(almostProgress.threshold, 75);
+  assert.equal(almostProgress.remaining, 0.01);
+  assert.equal(almostProgress.unlocked, false);
+  assert.ok(almostProgress.progress > 0.99 && almostProgress.progress < 1);
+
+  const exact = addItem(createCart(), { id: "exact", name: "Exact", price: 75 });
+  assert.deepEqual(freeShippingProgress(exact), {
+    threshold: 75,
+    remaining: 0,
+    progress: 1,
+    unlocked: true,
+  });
+
+  const over = addItem(createCart(), { id: "over", name: "Over", price: 100 });
+  assert.deepEqual(freeShippingProgress(over), {
+    threshold: 75,
+    remaining: 0,
+    progress: 1,
+    unlocked: true,
+  });
 });
 
 test("removing a product drops it from the cart", () => {
