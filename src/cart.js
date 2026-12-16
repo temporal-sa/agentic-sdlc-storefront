@@ -40,9 +40,27 @@ export function subtotal(cart) {
   return roundCents(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
 }
 
+export function shippingFor(subtotalAmount) {
+  if (subtotalAmount <= 0 || subtotalAmount >= SHIPPING_THRESHOLD) return 0;
+  return SHIPPING_FEE;
+}
+
+export function freeShippingProgress(cart) {
+  const sub = subtotal(cart);
+  const remaining = roundCents(Math.max(0, SHIPPING_THRESHOLD - sub));
+  const progress = Math.max(0, Math.min(1, sub / SHIPPING_THRESHOLD));
+  return {
+    threshold: SHIPPING_THRESHOLD,
+    remaining,
+    progress,
+    unlocked: sub >= SHIPPING_THRESHOLD,
+  };
+}
+
 export function totals(cart) {
   const sub = subtotal(cart);
+  const shipping = shippingFor(sub);
   const tax = roundCents(sub * TAX_RATE);
-  return { subtotal: sub, tax, total: roundCents(sub + tax) };
+  return { subtotal: sub, shipping, tax, total: roundCents(sub + shipping + tax) };
 }
 
