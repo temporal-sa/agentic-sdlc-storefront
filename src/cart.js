@@ -23,7 +23,10 @@ export function addItem(cart, product, quantity = 1) {
       ),
     };
   }
-  return { ...cart, items: [...cart.items, { id: product.id, name: product.name, price: product.price, quantity }] };
+  return {
+    ...cart,
+    items: [...cart.items, { id: product.id, name: product.name, price: toCents(product.price), quantity }],
+  };
 }
 
 export function removeItem(cart, productId) {
@@ -35,12 +38,12 @@ export function itemCount(cart) {
 }
 
 export function subtotal(cart) {
-  return roundCents(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
+  return sum(cart.items.map((item) => item.price * item.quantity));
 }
 
 export function totals(cart) {
   const sub = subtotal(cart);
-  const tax = roundCents(sub * TAX_RATE);
-  return { subtotal: sub, tax, total: roundCents(sub + tax) };
+  const tax = Math.round(sub * TAX_RATE);
+  return { subtotal: sub, tax, total: sub + tax };
 }
 
